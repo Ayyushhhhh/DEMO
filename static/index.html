@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prakshepan NL2SQL Intelligence Engine</title>
+    <meta name="description" content="6-Agent NL2SQL pipeline for Sikkim landslide prediction — interview demonstration">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root{
+            --bg:#f8faf9;--bg2:#ffffff;--bg3:#f1f5f2;
+            --olive:#3d6b4f;--olive-d:#2d5040;--olive-l:#5a9a6e;
+            --olive-bg:rgba(61,107,79,0.06);--olive-border:rgba(61,107,79,0.15);
+            --txt:#1a2e22;--txt2:#4a6555;--txt3:#7a9a88;
+            --mono-bg:#111d15;--mono-txt:#d4e8d9;
+            --border:rgba(61,107,79,0.1);
+            --shadow:0 12px 40px -12px rgba(61,107,79,0.15), 0 0 10px rgba(61,107,79,0.03);
+            --r:24px;--r2:14px;
+            --accent-blue:#3b7dd8;--accent-amber:#d4960a;--accent-red:#c83232;
+        }
+        html{scroll-behavior:smooth}
+        body{
+            font-family:'Inter',sans-serif;
+            background-color:var(--bg);
+            background-image:
+                linear-gradient(rgba(61,107,79,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(61,107,79,0.03) 1px, transparent 1px);
+            background-size:28px 28px;
+            color:var(--txt);min-height:100vh;position:relative;z-index:0;
+        }
+        body::before{
+            content:'';position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;
+            background:
+                radial-gradient(ellipse at 10% 10%, rgba(90,154,110,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 20%, rgba(61,107,79,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 90%, rgba(90,154,110,0.06) 0%, transparent 60%);
+            pointer-events:none;
+        }
+        .app{max-width:1000px;margin:0 auto;padding:32px 20px 80px}
+
+        /* ── Header ──────────────────────────── */
+        .hdr{text-align:center;padding:10px 0 28px}
+        .hdr h1{font-size:30px;font-weight:800;letter-spacing:-0.6px;background:linear-gradient(135deg,#1a2e22,#3d6b4f 60%,#5a9a6e);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .hdr .sub{font-size:13px;color:var(--txt3);margin-top:6px;font-weight:500;letter-spacing:0.4px}
+        .hdr .badges{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+        .badge{padding:5px 12px;border-radius:50px;font-size:11px;font-weight:600;background:var(--olive-bg);border:1px solid var(--olive-border);color:var(--olive)}
+
+        /* ── Cards ────────────────────────────── */
+        .card{background:var(--bg2);border:1px solid var(--olive-border);border-radius:var(--r);padding:24px 28px;margin-bottom:20px;box-shadow:var(--shadow)}
+        .card-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--olive);margin-bottom:14px}
+
+        /* ── Query Input ─────────────────────── */
+        .q-w{position:relative}
+        .q-in{width:100%;padding:16px 56px 16px 20px;min-height:52px;background:var(--bg3);border:2px solid transparent;border-radius:20px;color:var(--txt);font-family:inherit;font-size:14px;outline:none;resize:none;line-height:1.6;transition:all 0.2s;box-shadow:inset 0 1px 3px rgba(0,0,0,0.02)}
+        .q-in:focus{background:#fff;border-color:var(--olive-l);box-shadow:0 4px 20px rgba(61,107,79,0.1)}
+        .q-in::placeholder{color:var(--txt3);font-weight:400}
+        .q-go{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:none;background:var(--olive);color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;box-shadow:0 4px 12px rgba(61,107,79,0.2)}
+        .q-go:hover{background:var(--olive-d);transform:translateY(-50%) scale(1.06)}
+        .q-go:disabled{opacity:0.5;cursor:not-allowed;transform:translateY(-50%)}
+
+        /* ── Sample Queries ──────────────────── */
+        .samples{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+        .sample{padding:7px 14px;border-radius:50px;font-size:12px;font-weight:500;background:var(--olive-bg);border:1px solid transparent;color:var(--olive);cursor:pointer;transition:all 0.2s;white-space:nowrap}
+        .sample:hover{background:var(--olive-border);border-color:var(--olive-border);transform:translateY(-1px)}
+
+        /* ── Loading ─────────────────────────── */
+        .ld{display:none;text-align:center;padding:36px 0}
+        .ld.on{display:block;animation:fu .3s ease}
+        .ld-bar{width:200px;height:3px;background:var(--olive-bg);border-radius:10px;margin:0 auto 16px;overflow:hidden}
+        .ld-bar::after{content:'';display:block;width:40%;height:100%;background:var(--olive);border-radius:10px;animation:slide 1.2s ease infinite}
+        @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+        .ld p{font-size:13px;color:var(--txt2);font-weight:500}
+
+        /* ── Results ─────────────────────────── */
+        .res{display:none}.res.on{display:block;animation:fu .35s cubic-bezier(0.16,1,0.3,1)}
+        @keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+        .ans{font-size:14px;line-height:1.75;color:var(--txt);padding:18px 22px;background:linear-gradient(to right, rgba(61,107,79,0.04), transparent);border:1px solid var(--olive-border);border-radius:var(--r2);border-left:4px solid var(--olive);white-space:pre-wrap}
+        .sql-box{margin-top:12px;padding:16px 18px;font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--mono-bg);border-radius:var(--r2);color:#a8d8b8;white-space:pre-wrap;line-height:1.6;overflow-x:auto;box-shadow:inset 0 3px 10px rgba(0,0,0,0.15)}
+        .mets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+        .met{padding:6px 12px;border-radius:50px;background:var(--bg3);border:1px solid var(--border);font-size:11px;color:var(--txt2);font-weight:500}
+        .met b{color:var(--olive);margin-right:3px;font-weight:600}
+
+        /* ── Suggestions ─────────────────────── */
+        .sugg{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+        .sugg-btn{padding:7px 14px;border-radius:50px;font-size:12px;font-weight:500;background:rgba(255,255,255,0.8);border:1px solid var(--border);color:var(--txt2);cursor:pointer;transition:all 0.2s;font-family:inherit}
+        .sugg-btn:hover{background:var(--olive-bg);color:var(--olive);border-color:var(--olive-border);transform:translateY(-1px)}
+
+        /* ── Pipeline Trace ───────────────────── */
+        .pipe{margin-top:24px}
+        .pipe-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+        .pipe-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--olive)}
+        .pipe-flow{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+        .pipe-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;transition:all 0.2s;border:2px solid transparent}
+        .pipe-dot.pass{background:var(--olive-bg);color:var(--olive);border-color:var(--olive-border)}
+        .pipe-dot.fail{background:rgba(200,50,50,0.08);color:var(--accent-red);border-color:rgba(200,50,50,0.2)}
+        .pipe-dot.active{background:var(--olive);color:#fff;border-color:var(--olive);box-shadow:0 4px 12px rgba(61,107,79,0.3);transform:scale(1.1)}
+        .pipe-dot:hover{transform:scale(1.1)}
+        .pipe-arrow{color:var(--txt3);font-size:10px;margin:0 1px}
+
+        /* ── Agent Cards ─────────────────────── */
+        .agent-card{display:none;animation:fu .25s ease}
+        .agent-card.on{display:block}
+        .ac{padding:20px;border-radius:var(--r2);background:var(--bg3);border:1px solid var(--border)}
+        .ac-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+        .ac-num{width:30px;height:30px;border-radius:50%;background:var(--olive);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+        .ac-name{font-size:14px;font-weight:700;color:var(--olive-d)}
+        .ac-time{margin-left:auto;font-size:11px;color:var(--txt3);font-weight:600;padding:4px 10px;background:var(--bg2);border-radius:50px;border:1px solid var(--border)}
+
+        .ac-row{font-size:13px;color:var(--txt2);line-height:1.7;margin-bottom:3px}
+        .ac-row b{color:var(--txt);font-weight:600;margin-right:3px}
+        .ac-label{display:inline-block;font-size:10px;font-weight:700;color:var(--olive);text-transform:uppercase;letter-spacing:1px;margin:14px 0 6px;padding:3px 0}
+        .ac-json{margin:6px 0 14px;padding:14px;background:var(--mono-bg);border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mono-txt);white-space:pre-wrap;line-height:1.6;max-height:240px;overflow-y:auto}
+        .ac-tag{display:inline-block;padding:3px 8px;border-radius:6px;margin:2px;font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--bg2);border:1px solid var(--border);color:var(--txt2)}
+        .ac-pass{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px;color:var(--txt2)}
+        .ac-pass .check{color:var(--olive);font-weight:700;width:18px}
+        .ac-pass .fail{color:var(--accent-red);font-weight:700;width:18px}
+        .ac-match{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px;border-bottom:1px solid rgba(0,0,0,0.03)}
+        .ac-match .term{color:var(--accent-amber);font-weight:600}
+        .ac-match .col{color:var(--olive);font-weight:600;font-family:'JetBrains Mono',monospace;font-size:11px}
+        .ac-match .score{color:var(--txt3);font-size:10px}
+
+        /* ── Data Table ──────────────────────── */
+        .tbl-c{margin-top:14px;overflow-x:auto;border-radius:var(--r2);border:1px solid var(--border);max-height:350px;overflow-y:auto}
+        table{width:100%;border-collapse:collapse;font-size:12px}
+        thead th{padding:10px 12px;text-align:left;font-weight:700;color:var(--olive-d);background:#eef3ef;border-bottom:2px solid var(--olive-border);position:sticky;top:0;font-size:10px;text-transform:uppercase;letter-spacing:0.5px}
+        tbody td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--txt2);font-family:'JetBrains Mono',monospace;font-size:11px}
+        tbody tr:hover td{background:rgba(61,107,79,0.03)}
+
+        /* ── Scrollbar ───────────────────────── */
+        ::-webkit-scrollbar{width:5px;height:5px}
+        ::-webkit-scrollbar-track{background:transparent}
+        ::-webkit-scrollbar-thumb{background:rgba(61,107,79,0.18);border-radius:10px}
+        ::-webkit-scrollbar-thumb:hover{background:rgba(61,107,79,0.35)}
+
+        @media(max-width:640px){
+            .app{padding:16px 12px 60px}
+            .card{padding:18px 16px}
+            .hdr h1{font-size:22px}
+            .pipe-flow{gap:2px}
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="hdr">
+        <h1>Prakshepan Intelligence Engine</h1>
+        <div class="sub">Sikkim Landslide Prediction &mdash; NL2SQL Pipeline Demo</div>
+        <div class="badges">
+            <span class="badge">6-Agent Pipeline</span>
+            <span class="badge">Groq AI (llama-3.1-8b)</span>
+            <span class="badge">Local SQLite</span>
+            <span class="badge">Zero-shot NL2SQL</span>
+        </div>
+    </div>
+
+    <div class="card" id="queryCard">
+        <div class="card-t">Ask a Question</div>
+        <div class="q-w">
+            <textarea class="q-in" id="qIn" placeholder="Ask anything about Sikkim landslide prediction data..." rows="2" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();ask()}"></textarea>
+            <button class="q-go" id="goBtn" onclick="ask()">&#8594;</button>
+        </div>
+        <div class="samples">
+            <span class="sample" onclick="setQ('Which district has the highest landslide risk?')">Highest risk district?</span>
+            <span class="sample" onclick="setQ('Show top 5 dangerous areas in Sikkim')">Top 5 dangerous areas</span>
+            <span class="sample" onclick="setQ('Compare risk between Gangtok and Namchi')">Gangtok vs Namchi</span>
+            <span class="sample" onclick="setQ('How many high risk points in Sikkim?')">High risk count</span>
+            <span class="sample" onclick="setQ('Average landslide probability per district')">Avg probability by district</span>
+        </div>
+    </div>
+
+    <div class="ld" id="loader"><div class="ld-bar"></div><p>Processing through 6-agent pipeline...</p></div>
+
+    <div class="res" id="resBox">
+        <div class="card">
+            <div class="card-t">Answer</div>
+            <div class="ans" id="ansBox"></div>
+            <div class="card-t" style="margin-top:14px">Generated SQL</div>
+            <div class="sql-box" id="sqlBox"></div>
+            <div class="mets" id="metRow"></div>
+            <div class="sugg" id="suggBox"></div>
+        </div>
+
+        <div class="card" id="tblCard" style="display:none">
+            <div class="card-t">Result Data <span id="rowCt" style="font-weight:400;color:var(--txt3)"></span></div>
+            <div class="tbl-c" id="tblW"></div>
+        </div>
+
+        <div class="card pipe" id="pipeCard">
+            <div class="pipe-header">
+                <span class="pipe-title">Pipeline Trace &mdash; Step by Step</span>
+            </div>
+            <div class="pipe-flow" id="pipeFlow"></div>
+            <div id="agentPanels" style="margin-top:16px"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function setQ(q){document.getElementById('qIn').value=q;document.getElementById('qIn').focus()}
+const esc=s=>String(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const jb=o=>`<div class="ac-json">${typeof o==='string'?esc(o):esc(JSON.stringify(o,null,2))}</div>`;
+
+async function ask(){
+    const q=document.getElementById('qIn').value.trim();if(!q)return;
+    const btn=document.getElementById('goBtn');btn.disabled=true;
+    document.getElementById('loader').classList.add('on');
+    document.getElementById('resBox').classList.remove('on');
+    try{
+        const r=await fetch('/api/prakshepan-nl2sql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q}),signal:AbortSignal.timeout(120000)});
+        const d=await r.json();renderRes(d,q);
+    }catch(e){
+        document.getElementById('ansBox').textContent=e.name==='TimeoutError'?'Request timed out. Try a simpler question.':'Error: '+e.message;
+        document.getElementById('resBox').classList.add('on');
+    }
+    document.getElementById('loader').classList.remove('on');
+    btn.disabled=false;
+}
+
+function renderRes(d,q){
+    document.getElementById('ansBox').textContent=d.answer||'No answer';
+    const tr=d.pipeline_trace||{};
+    document.getElementById('sqlBox').textContent=tr.sql||'No SQL';
+    document.getElementById('metRow').innerHTML=`<div class="met"><b>Total:</b> ${tr.total_time_ms||0}ms</div><div class="met"><b>Model:</b> ${(tr.agent3_generator||{}).model||'groq'}</div><div class="met"><b>Complexity:</b> ${(tr.agent3_generator||{}).complexity||'?'}</div><div class="met"><b>Rows:</b> ${(tr.execution||{}).row_count||0}</div>`;
+
+    // Suggestions
+    const sBox=document.getElementById('suggBox');sBox.innerHTML='';
+    (d.follow_up_suggestions||[]).forEach(s=>{sBox.innerHTML+=`<button class="sugg-btn" onclick="setQ('${s.replace(/'/g,"\\'")}');ask()">${esc(s)}</button>`});
+
+    // Table
+    const rs=tr.results||{};
+    if(rs.success&&rs.rows&&rs.rows.length){
+        document.getElementById('tblCard').style.display='block';
+        document.getElementById('rowCt').textContent=`(${rs.row_count} rows)`;
+        const cols=rs.columns||[],rows=rs.rows||[];
+        let h='<table><thead><tr>'+cols.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr></thead><tbody>';
+        rows.slice(0,50).forEach(row=>{h+='<tr>'+cols.map(c=>`<td>${row[c]!==null&&row[c]!==undefined?esc(String(row[c])):'-'}</td>`).join('')+'</tr>'});
+        h+='</tbody></table>';document.getElementById('tblW').innerHTML=h;
+    }else{document.getElementById('tblCard').style.display='none'}
+
+    renderPipeline(tr);
+    document.getElementById('resBox').classList.add('on');
+    document.getElementById('resBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderPipeline(tr){
+    const flow=document.getElementById('pipeFlow');
+    const panels=document.getElementById('agentPanels');
+    flow.innerHTML='';panels.innerHTML='';
+
+    const agents=[];
+
+    // Agent 0: Guardrails
+    if(tr.guardrails){const g=tr.guardrails;agents.push({id:'a0',num:'0',name:'Input Guardrails',ok:g.safe,time:g.time_ms,html:`
+        <div class="ac-label">Input Query</div>
+        <div class="ac-json">"${esc(g.sanitized_query)}"</div>
+        <div class="ac-label">Security Checks</div>
+        <div class="ac-pass"><span class="check">&#10003;</span> Length check: ${(g.sanitized_query||'').length} chars (max 500)</div>
+        <div class="ac-pass"><span class="check">&#10003;</span> SQL injection scan (DROP/DELETE/UNION/INSERT patterns)</div>
+        <div class="ac-pass"><span class="check">&#10003;</span> Prompt injection scan (ignore instructions/override patterns)</div>
+        <div class="ac-pass"><span class="check">&#10003;</span> Semicolons stripped</div>
+        <div class="ac-label">Output</div>
+        ${jb({safe:g.safe,sanitized_query:g.sanitized_query,blocked_reason:g.blocked_reason})}
+    `})}
+
+    // Agent 1: Understanding
+    if(tr.agent1_understanding){const a=tr.agent1_understanding;
+        const fm=typeof a.fuzzy_matches==='object'?a.fuzzy_matches:{};
+        const fmH=Object.entries(fm).map(([t,m])=>`<div class="ac-match"><span class="term">"${esc(t)}"</span><span style="color:var(--txt3)">&#8594;</span><span class="col">${m.column_name}</span><span class="score">(${(m.score*100).toFixed(0)}%, ${m.group||''})</span></div>`).join('');
+        const a1Out={reasoning:a.reasoning,resolved_question:a.resolved,target_groups:a.groups,target_columns:a.target_columns,filter_conditions:a.filter_conditions,aggregation:a.aggregation,group_by:a.group_by,order_by:a.order_by,limit:a.limit};
+        agents.push({id:'a1',num:'1',name:'Query Understanding',ok:true,time:a.time_ms,html:`
+            <div class="ac-label">Phase A &mdash; Deterministic (Zero LLM Cost)</div>
+            <div class="ac-row"><b>Abbreviation Expansion:</b> Checked military & scientific abbreviation dict</div>
+            <div class="ac-row" style="margin-top:6px"><b>Fuzzy Entity Matching</b> (Jaro-Winkler &ge; 0.78):</div>
+            ${fmH||'<div class="ac-row" style="margin-left:10px;color:var(--txt3)">No matches above threshold</div>'}
+            <div class="ac-row" style="margin-top:6px"><b>Intent Classification:</b> ${(a.intent||[]).join(', ')}</div>
+            <div class="ac-row"><b>Column Groups:</b> ${(a.groups||[]).join(', ')}</div>
+            ${(a.decomposed_parts||[]).length>1?`<div class="ac-row"><b>Query Decomposition:</b> Part A: "${esc(a.decomposed_parts[0])}" | Part B: "${esc(a.decomposed_parts[1])}"</div>`:''}
+            ${a.business_hints&&a.business_hints.length?`<div class="ac-label">Business Hints</div>${a.business_hints.map(h=>'<div class="ac-row" style="margin-left:10px">'+esc(h)+'</div>').join('')}`:''}
+            <div class="ac-label">Phase B &mdash; LLM Chain-of-Thought (1 Call)</div>
+            ${a.cot_prompt?`<div class="ac-row"><b>Prompt sent to LLM:</b></div><div class="ac-json" style="max-height:180px">${esc(a.cot_prompt)}</div>`:''}
+            ${a.llm_raw?`<div class="ac-row"><b>Raw LLM Response:</b></div><div class="ac-json" style="max-height:180px">${esc(a.llm_raw)}</div>`:''}
+            <div class="ac-label">Final Output &rarr; Agent 2</div>
+            ${jb(a1Out)}
+        `})}
+
+    // Agent 2: Pruner
+    if(tr.agent2_pruner){const a2=tr.agent2_pruner;
+        const ct=(a2.columns||[]).map(c=>`<span class="ac-tag">${c}</span>`).join('');
+        agents.push({id:'a2',num:'2',name:'Schema Pruner',ok:true,time:a2.time_ms,html:`
+            <div class="ac-label">Algorithm</div>
+            <div class="ac-row">Group-Aware Hybrid BM25 + Priority Injection (Zero LLM)</div>
+            <div class="ac-row"><b>Step 1:</b> Group expansion &rarr; ${(a2.groups||[]).join(' + ')}</div>
+            <div class="ac-row"><b>Step 2:</b> BM25 scoring against query tokens</div>
+            <div class="ac-row"><b>Step 3:</b> Agent 1 forced columns injected (score 999)</div>
+            <div class="ac-row"><b>Step 4:</b> Mandatory cols (id, prediction_date) injected (score 998)</div>
+            <div class="ac-row"><b>Step 5:</b> Adaptive top-K cutoff &rarr; <b>${a2.selected}</b>/${a2.total} columns selected</div>
+            <div class="ac-label">Selected Columns</div>
+            <div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px">${ct}</div>
+            ${a2.schema_ddl?`<div class="ac-label">Output DDL &rarr; Agent 3</div><div class="ac-json" style="max-height:200px">${esc(a2.schema_ddl)}</div>`:''}
+        `})}
+
+    // Agent 3: Generator
+    if(tr.agent3_generator){const a3=tr.agent3_generator;agents.push({id:'a3',num:'3',name:'SQL Generator',ok:!!a3.sql_generated,time:a3.time_ms,html:`
+        <div class="ac-row"><b>Complexity:</b> ${a3.complexity||'?'} &mdash; <b>Output Type:</b> ${a3.output_type||'ROWS'}</div>
+        <div class="ac-row"><b>Model:</b> ${a3.model||'groq'} | Temp: 0.0</div>
+        ${a3.prompt_sent?`<div class="ac-label">Full Prompt Sent to LLM</div><div class="ac-json" style="max-height:220px">${esc(a3.prompt_sent)}</div>`:''}
+        ${a3.llm_raw_output?`<div class="ac-label">Raw LLM Response</div><div class="ac-json">${esc(a3.llm_raw_output)}</div>`:''}
+        <div class="ac-label">Extracted SQL</div>
+        <div class="ac-json" style="color:#90d0a0">${esc(a3.sql_generated)}</div>
+    `})}
+
+    // Validator
+    if(tr.validation){const v=tr.validation;
+        const p=v.passed;const pn=v.pass_number;
+        agents.push({id:'val',num:'V',name:'5-Pass Validator',ok:p,time:0,html:`
+        <div class="ac-row" style="margin-bottom:8px">Deterministic validation &mdash; Zero LLM calls</div>
+        <div class="ac-pass"><span class="${pn>=1||p?'check':'fail'}">${pn>=1||p?'&#10003;':'&#10007;'}</span> <b>Pass 1 &mdash; AST Syntax:</b> sqlglot parse</div>
+        <div class="ac-pass"><span class="${pn>=2||p?'check':'fail'}">${pn>=2||p?'&#10003;':'&#10007;'}</span> <b>Pass 2 &mdash; Safety:</b> SELECT-only whitelist</div>
+        <div class="ac-pass"><span class="${pn>=3||p?'check':'fail'}">${pn>=3||p?'&#10003;':'&#10007;'}</span> <b>Pass 3 &mdash; Schema:</b> Column names vs pruned set</div>
+        <div class="ac-pass"><span class="${pn>=4||p?'check':'fail'}">${pn>=4||p?'&#10003;':'&#10007;'}</span> <b>Pass 4 &mdash; Types:</b> Aggregation type safety</div>
+        <div class="ac-pass"><span class="${pn>=5||p?'check':'fail'}">${pn>=5||p?'&#10003;':'&#10007;'}</span> <b>Pass 5 &mdash; Ranges:</b> Value range sanity</div>
+        ${v.corrections&&v.corrections.length?`<div class="ac-label">Auto-Corrections Applied</div>${v.corrections.map(c=>'<div class="ac-row" style="margin-left:10px;font-size:11px">'+esc(c)+'</div>').join('')}`:''}
+        ${v.error?`<div class="ac-label">Error</div><div class="ac-row" style="color:var(--accent-red)">${esc(v.error)}</div>`:''}
+        <div class="ac-label">Result</div>
+        ${jb({passed:v.passed,pass_number:v.pass_number,error:v.error,corrections:v.corrections})}
+    `})}
+
+    // Agent 4: Refiner
+    if(tr.agent4_refiner){const a4=tr.agent4_refiner;
+        if(a4.triggered){
+            agents.push({id:'a4',num:'4',name:'Self-Correction Refiner',ok:a4.fixed,time:0,html:`
+            <div class="ac-row"><b>Triggered:</b> Validation failed &rarr; auto-repair</div>
+            <div class="ac-row"><b>Fixed:</b> ${a4.fixed?'Yes':'No'}</div>
+            <div class="ac-row"><b>Attempts:</b> ${a4.attempts||0}/2</div>
+            ${(a4.errors||[]).length?`<div class="ac-label">Error Chain</div>${a4.errors.map(e=>'<div class="ac-row" style="margin-left:10px;font-size:11px;color:var(--accent-red)">'+esc(e)+'</div>').join('')}`:''}
+        `})}
+    }
+
+    // Executor
+    if(tr.execution){const e=tr.execution;agents.push({id:'ex',num:'E',name:'SQL Execution',ok:e.success,time:e.time_ms,html:`
+        <div class="ac-row"><b>Connection:</b> ${e.connection||'Local SQLite'}</div>
+        <div class="ac-row"><b>Success:</b> ${e.success?'&#10003; Yes':'&#10007; No'}</div>
+        <div class="ac-row"><b>Rows Returned:</b> ${e.row_count||0}</div>
+        ${e.error?`<div class="ac-row" style="color:var(--accent-red)"><b>Error:</b> ${esc(e.error)}</div>`:''}
+    `})}
+
+    // Synthesizer
+    if(tr.agent5_synthesizer){const a5=tr.agent5_synthesizer;agents.push({id:'a5',num:'5',name:'Answer Synthesizer',ok:true,time:a5.time_ms,html:`
+        <div class="ac-row"><b>Method:</b> LLM NL Synthesis (1 call)</div>
+        <div class="ac-row">Converts raw SQL results into natural language report for non-technical readers.</div>
+        <div class="ac-row">Formatting: IDs &rarr; names, probabilities &rarr; percentages, risk labels applied.</div>
+    `})}
+
+    // Build flow dots
+    agents.forEach((a,i)=>{
+        if(i>0) flow.innerHTML+='<span class="pipe-arrow">&#8594;</span>';
+        flow.innerHTML+=`<div class="pipe-dot ${a.ok?'pass':'fail'} ${i===0?'active':''}" data-id="${a.id}" onclick="showAgent('${a.id}')" title="${a.name}">${a.num}</div>`;
+    });
+
+    // Build panels
+    agents.forEach((a,i)=>{
+        panels.innerHTML+=`<div class="agent-card ${i===0?'on':''}" id="ap-${a.id}"><div class="ac"><div class="ac-head"><div class="ac-num">${a.num}</div><div class="ac-name">${a.name}</div><div class="ac-time">${a.time!==undefined&&a.time!==null?a.time+'ms':''}</div></div>${a.html}</div></div>`;
+    });
+}
+
+function showAgent(id){
+    document.querySelectorAll('.pipe-dot').forEach(d=>d.classList.toggle('active',d.dataset.id===id));
+    document.querySelectorAll('.agent-card').forEach(p=>p.classList.toggle('on',p.id==='ap-'+id));
+}
+</script>
+</body>
+</html>

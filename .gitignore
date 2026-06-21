@@ -1,0 +1,27 @@
+# Environment (contains API keys)
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs
+server.log
+
+# Database (rebuilt from seed.sql at deploy time)
+data/landslide.db
+
+# Large source dump (not needed — seed.sql is the git-friendly version)
+dummy_data/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Archive (old production code)
+archive/

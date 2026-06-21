@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: prakshepan-nl2sql
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python build_db.py
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.1-8b-instant
